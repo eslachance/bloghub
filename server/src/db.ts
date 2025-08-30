@@ -1,0 +1,50 @@
+import Enmap from 'enmap';
+
+export interface User {
+  id: string;
+  username: string;
+  email: string;
+  passwordHash: string;
+  role: 'admin' | 'author' | 'user';
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Post {
+  id: string;
+  title: string;
+  slug: string;
+  content: string;
+  excerpt: string;
+  authorId: string;
+  published: boolean;
+  publishedAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+  tags: string[];
+  featuredImage?: string;
+}
+
+export interface Comment {
+  id: string;
+  postId: string;
+  authorName: string;
+  authorEmail: string;
+  content: string;
+  approved: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Session {
+  id: string;
+  userId: string;
+  expiresAt: Date;
+  createdAt: Date;
+}
+
+// Initialize database tables
+export const users = new Enmap<string, User>('users');
+export const posts = new Enmap<string, Post>('posts');
+export const comments = new Enmap<string, Comment>('comments');
+export const sessions = new Enmap<string, Session>('sessions');

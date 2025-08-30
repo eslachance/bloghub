@@ -1,0 +1,38 @@
+import { Routes, Route } from 'react-router-dom'
+import { AuthProvider } from './contexts/AuthContext'
+import Layout from './components/Layout'
+import HomePage from './pages/HomePage'
+import PostPage from './pages/PostPage'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
+import DashboardPage from './pages/DashboardPage'
+import CreatePostPage from './pages/CreatePostPage'
+import EditPostPage from './pages/EditPostPage'
+import SearchPage from './pages/SearchPage'
+import TagPage from './pages/TagPage'
+import AboutPage from './pages/AboutPage'
+import ContactPage from './pages/ContactPage'
+
+function App() {
+  return (
+    <AuthProvider>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/posts/:slug" element={<PostPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/create-post" element={<CreatePostPage />} />
+          <Route path="/edit-post/:id" element={<EditPostPage />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/tags/:tag" element={<TagPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+        </Routes>
+      </Layout>
+    </AuthProvider>
+  )
+}
+
+export default App
