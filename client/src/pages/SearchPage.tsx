@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { trpc } from '../main'
+import { trpc } from '../trpc'
 import { Search, Calendar, User, Tag, ArrowRight } from 'lucide-react'
 import { format } from 'date-fns'
 

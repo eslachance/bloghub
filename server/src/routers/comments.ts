@@ -13,6 +13,8 @@ export const commentsRouter = router({
       const postComments = comments.filter(c => 
         c.postId === input.postId && c.approved === input.approved
       );
+
+      console.log('postComments: ', typeof postComments, postComments);
       
       return postComments.sort((a, b) => 
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()

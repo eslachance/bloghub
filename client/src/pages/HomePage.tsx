@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { trpc } from '../main'
+import { trpc } from '../trpc'
 import { Calendar, User, Tag, ArrowRight, BookOpen } from 'lucide-react'
 import { format } from 'date-fns'
 

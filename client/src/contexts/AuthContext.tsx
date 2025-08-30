@@ -1,5 +1,5 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import { trpc } from '../main'
+import { createContext, useContext, useState, ReactNode } from 'react'
+import { trpc } from '../trpc'
 
 interface User {
   id: string
@@ -21,18 +21,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-
-  const meQuery = trpc.auth.me.useQuery(undefined, {
-    retry: false,
-    onSuccess: (data) => {
-      setUser(data)
-      setIsLoading(false)
-    },
-    onError: () => {
-      setUser(null)
-      setIsLoading(false)
-    },
-  })
 
   const loginMutation = trpc.auth.login.useMutation({
     onSuccess: (data) => {

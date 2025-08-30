@@ -13,18 +13,12 @@ export const postsRouter = router({
     }))
     .query(async ({ input }) => {
       const allPosts = posts.filter(p => p.published === input.published);
-      const start = (input.page - 1) * input.limit;
-      const end = start + input.limit;
-      const paginatedPosts = allPosts.slice(start, end);
-      
       return {
-        posts: paginatedPosts.map(post => ({
+        posts: allPosts.map(post => ({
           ...post,
           author: users.get(post.authorId),
         })),
         total: allPosts.length,
-        page: input.page,
-        totalPages: Math.ceil(allPosts.length / input.limit),
       };
     }),
     
@@ -178,7 +172,7 @@ export const postsRouter = router({
   getTags: publicProcedure
     .query(async () => {
       const allTags = new Set<string>();
-      posts.forEach(post => {
+      posts.values().forEach(post => {
         post.tags.forEach(tag => allTags.add(tag));
       });
       

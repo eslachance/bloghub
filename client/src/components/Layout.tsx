@@ -3,8 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { 
   BookOpen, 
-  Search, 
-  User, 
+  Search,
   LogOut, 
   Plus, 
   Settings, 

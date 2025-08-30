@@ -44,7 +44,7 @@ export interface Session {
 }
 
 // Initialize database tables
-export const users = new Enmap<string, User>('users');
-export const posts = new Enmap<string, Post>('posts');
-export const comments = new Enmap<string, Comment>('comments');
-export const sessions = new Enmap<string, Session>('sessions');
+export const users = new Enmap<string, User>({ name: 'users' });
+export const posts = new Enmap<string, Post>({ name: 'posts' });
+export const comments = new Enmap<string, Comment>({ name: 'comments' });
+export const sessions = new Enmap<string, Session>({ name: 'sessions' });

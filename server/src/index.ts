@@ -4,8 +4,8 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { trpcServer } from '@hono/trpc-server';
 import { appRouter } from './routers/index.js';
-import { createContext } from './trpc.js';
 import { deleteSession } from './auth.js';
+import { createContext } from './context.js';
 
 const app = new Hono();
 

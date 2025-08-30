@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { trpc } from '../main'
+import { trpc } from '../trpc'
 import { 
   Plus, 
   Edit, 

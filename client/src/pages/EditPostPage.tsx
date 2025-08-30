@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { trpc } from '../main'
+import { trpc } from '../trpc'
 import { Save, Eye, EyeOff, Plus, X, ArrowLeft } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 
