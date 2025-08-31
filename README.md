@@ -33,7 +33,7 @@ A beautiful, full-featured blog platform built with React, TypeScript, tRPC, and
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/eslachance/bloghub.git
    cd trpc-blog
    ```
 

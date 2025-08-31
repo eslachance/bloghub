@@ -21,18 +21,17 @@ export default function DashboardPage() {
   const { user } = useAuth()
   const [activeTab, setActiveTab] = useState<'posts' | 'comments'>('posts')
 
-  const { data: userPosts, refetch: refetchPosts } = trpc.posts.getAll.useQuery(
+  const { data: userPosts, refetch: refetchPosts } = trpc.posts.getUserPosts.useQuery(
     {
       page: 1,
       limit: 50,
-      published: false,
     },
     {
       enabled: !!user,
     }
   )
 
-  const { data: pendingComments } = trpc.comments.getPending.useQuery(
+  const { data: pendingComments, refetch: refetchComments } = trpc.comments.getPending.useQuery(
     undefined,
     {
       enabled: user?.role === 'admin',
@@ -45,13 +44,13 @@ export default function DashboardPage() {
 
   const approveCommentMutation = trpc.comments.approve.useMutation({
     onSuccess: () => {
-      // Refetch comments
+      refetchComments();
     },
   })
 
   const deleteCommentMutation = trpc.comments.delete.useMutation({
     onSuccess: () => {
-      // Refetch comments
+      refetchComments();
     },
   })
 

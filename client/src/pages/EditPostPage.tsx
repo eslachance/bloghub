@@ -19,8 +19,8 @@ export default function EditPostPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const { data: post, isLoading: isLoadingPost } = trpc.posts.getBySlug.useQuery(
-    { slug: id! },
+  const { data: post, isLoading: isLoadingPost } = trpc.posts.getById.useQuery(
+    { id: id! },
     { enabled: !!id }
   )
 

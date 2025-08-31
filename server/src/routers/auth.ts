@@ -24,12 +24,15 @@ export const authRouter = router({
       const passwordHash = await hashPassword(input.password);
       const userId = randomUUID();
       
+      // Check if this is the first user and give admin rights
+      const isFirstUser = users.size === 0;
+      
       const user = {
         id: userId,
         username: input.username,
         email: input.email,
         passwordHash,
-        role: 'user' as const,
+        role: isFirstUser ? 'admin' as const : 'user' as const,
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -94,50 +97,6 @@ export const authRouter = router({
         username: ctx.user.username,
         email: ctx.user.email,
         role: ctx.user.role,
-      };
-    }),
-    
-  createAdmin: publicProcedure
-    .input(z.object({
-      username: z.string().min(3).max(50),
-      email: z.string().email(),
-      password: z.string().min(8),
-      adminKey: z.string(),
-    }))
-    .mutation(async ({ input }) => {
-      // Simple admin key check - in production, use environment variables
-      if (input.adminKey !== 'your-secret-admin-key') {
-        throw new Error('Invalid admin key');
-      }
-      
-      const existingUser = users.find(u => 
-        u.username === input.username || u.email === input.email
-      );
-      
-      if (existingUser) {
-        throw new Error('Username or email already exists');
-      }
-      
-      const passwordHash = await hashPassword(input.password);
-      const userId = randomUUID();
-      
-      const user = {
-        id: userId,
-        username: input.username,
-        email: input.email,
-        passwordHash,
-        role: 'admin' as const,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      
-      users.set(userId, user);
-      
-      return {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
       };
     }),
 });

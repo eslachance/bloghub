@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { router, publicProcedure, protectedProcedure } from '../trpc.js';
-import { posts, users } from '../db.js';
+import { posts, users, type Post } from '../db.js';
 import { randomUUID } from 'crypto';
 
 export const postsRouter = router({
@@ -8,16 +8,47 @@ export const postsRouter = router({
     .input(z.object({
       page: z.number().min(1).default(1),
       limit: z.number().min(1).max(50).default(10),
-      published: z.boolean().default(true),
+      published: z.boolean().optional(),
     }))
     .query(async ({ input }) => {
-      const allPosts = posts.filter(p => p.published === input.published);
+      let allPosts = posts.values();
+      
+      // If published is specified, filter by it
+      if (input.published !== undefined) {
+        allPosts = allPosts.filter(p => p.published === input.published);
+      }
+      
       return {
         posts: allPosts.map(post => ({
           ...post,
           author: users.get(post.authorId),
         })),
         total: allPosts.length,
+      };
+    }),
+    
+  getUserPosts: protectedProcedure
+    .input(z.object({
+      page: z.number().min(1).default(1),
+      limit: z.number().min(1).max(50).default(10),
+      published: z.boolean().optional(),
+    }))
+    .query(async ({ input, ctx }) => {
+            // Convert to array first, then filter
+      const allPosts = posts.values();
+      let userPosts = allPosts.filter((p: Post) => p.authorId === ctx.user.id);
+      
+      // If published is specified, filter by it
+      if (input.published !== undefined) {
+        userPosts = userPosts.filter((p: Post) => p.published === input.published);
+      }
+      
+      return {
+        posts: userPosts.map((post: Post) => ({
+          ...post,
+          author: ctx.user,
+        })),
+        total: userPosts.length,
       };
     }),
     
@@ -33,6 +64,15 @@ export const postsRouter = router({
         ...post,
         author: users.get(post.authorId),
       };
+    }),
+
+  getById: publicProcedure
+    .input(z.object({
+      id: z.string(),
+    }))
+    .query(async ({ input }) => {
+      const post = posts.get(input.id);
+      return post;
     }),
     
   search: publicProcedure
