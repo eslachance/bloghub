@@ -24,7 +24,7 @@ export const rssRouter = router({
         copyright: '2024 My Blog',
         language: 'en',
         pubDate: new Date().toUTCString(),
-        ttl: '60',
+        ttl: 60,
       });
       
       publishedPosts.forEach(post => {
@@ -36,7 +36,7 @@ export const rssRouter = router({
           guid: post.id,
           categories: post.tags,
           author: author?.username || 'Unknown',
-          pubDate: post.publishedAt?.toUTCString(),
+          date: post.publishedAt?.toUTCString() || new Date().toUTCString(),
         });
       });
       
@@ -66,7 +66,7 @@ export const rssRouter = router({
         copyright: '2024 My Blog',
         language: 'en',
         pubDate: new Date().toUTCString(),
-        ttl: '60',
+        ttl: 60,
       });
       
       tagPosts.forEach(post => {
@@ -78,7 +78,7 @@ export const rssRouter = router({
           guid: post.id,
           categories: post.tags,
           author: author?.username || 'Unknown',
-          pubDate: post.publishedAt?.toUTCString(),
+          date: post.publishedAt?.toUTCString() || new Date().toUTCString(),
         });
       });
       

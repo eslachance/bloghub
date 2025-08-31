@@ -1,8 +1,7 @@
 import { z } from 'zod';
-import { router, publicProcedure, protectedProcedure, adminProcedure } from '../trpc.js';
+import { router, publicProcedure, protectedProcedure } from '../trpc.js';
 import { posts, users } from '../db.js';
 import { randomUUID } from 'crypto';
-import { marked } from 'marked';
 
 export const postsRouter = router({
   getAll: publicProcedure
