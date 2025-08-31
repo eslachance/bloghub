@@ -10,6 +10,7 @@ import CreatePostPage from './pages/CreatePostPage'
 import EditPostPage from './pages/EditPostPage'
 import SearchPage from './pages/SearchPage'
 import TagPage from './pages/TagPage'
+import TagsPage from './pages/TagsPage'
 import AboutPage from './pages/AboutPage'
 import ContactPage from './pages/ContactPage'
 
@@ -26,6 +27,7 @@ function App() {
           <Route path="/create-post" element={<CreatePostPage />} />
           <Route path="/edit-post/:id" element={<EditPostPage />} />
           <Route path="/search" element={<SearchPage />} />
+          <Route path="/tags" element={<TagsPage />} />
           <Route path="/tags/:tag" element={<TagPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
