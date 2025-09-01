@@ -6,7 +6,6 @@ import {
   Plus, 
   Edit, 
   Trash2, 
-  EyeOff, 
   Calendar, 
   User, 
   Tag,
@@ -19,7 +18,7 @@ import { format } from 'date-fns'
 
 export default function DashboardPage() {
   const { user } = useAuth()
-  const [activeTab, setActiveTab] = useState<'posts' | 'comments' | 'pages'>('posts')
+  const [activeTab, setActiveTab] = useState<'posts' | 'pages' | 'comments'>('posts')
 
   const { data: userPosts, refetch: refetchPosts } = trpc.posts.getUserPosts.useQuery(
     {
@@ -31,6 +30,10 @@ export default function DashboardPage() {
     }
   )
 
+  const { data: userPages } = trpc.pages.getUserPages.useQuery(undefined, {
+    enabled: !!user,
+  })
+
   const { data: pendingComments, refetch: refetchComments } = trpc.comments.getPending.useQuery(
     undefined,
     {
@@ -40,6 +43,12 @@ export default function DashboardPage() {
 
   const deletePostMutation = trpc.posts.delete.useMutation({
     onSuccess: () => refetchPosts(),
+  })
+
+  const deletePageMutation = trpc.pages.delete.useMutation({
+    onSuccess: () => {
+      window.location.reload()
+    },
   })
 
   const approveCommentMutation = trpc.comments.approve.useMutation({
@@ -60,6 +69,16 @@ export default function DashboardPage() {
         await deletePostMutation.mutateAsync({ id: postId })
       } catch (error) {
         console.error('Error deleting post:', error)
+      }
+    }
+  }
+
+  const handleDeletePage = async (pageId: string) => {
+    if (confirm('Are you sure you want to delete this page?')) {
+      try {
+        await deletePageMutation.mutateAsync({ id: pageId })
+      } catch (error) {
+        console.error('Error deleting page:', error)
       }
     }
   }
@@ -118,32 +137,28 @@ export default function DashboardPage() {
               <CheckCircle className="h-6 w-6 text-green-600" />
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-600">Published Posts</p>
-              <p className="text-xl font-semibold text-gray-900">
-                {userPosts?.posts.filter(p => p.published).length || 0}
-              </p>
+              <p className="text-sm font-medium text-gray-600">Posts</p>
+              <p className="text-xl font-semibold text-gray-900">{userPosts?.posts?.length || 0}</p>
             </div>
           </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-yellow-100 rounded-lg">
-              <EyeOff className="h-6 w-6 text-yellow-600" />
+            <div className="p-2 bg-blue-100 rounded-lg">
+              <FileText className="h-6 w-6 text-blue-600" />
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-600">Draft Posts</p>
-              <p className="text-xl font-semibold text-gray-900">
-                {userPosts?.posts.filter(p => !p.published).length || 0}
-              </p>
+              <p className="text-sm font-medium text-gray-600">Pages</p>
+              <p className="text-xl font-semibold text-gray-900">{userPages?.pages?.length || 0}</p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="border-b border-gray-200 mb-8">
-        <nav className="-mb-px flex space-x-8">
+      {/* Navigation */}
+      <div className="mb-8">
+        <nav className="flex space-x-8 border-b border-gray-200">
           <button
             onClick={() => setActiveTab('posts')}
             className={`py-2 px-1 border-b-2 font-medium text-sm ${
@@ -286,17 +301,76 @@ export default function DashboardPage() {
             </Link>
           </div>
 
-          <div className="text-center py-12">
-            <div className="text-gray-300 mb-4">
-              <FileText className="h-16 w-16 mx-auto" />
+          {userPages?.pages && userPages.pages.length > 0 ? (
+            <div className="space-y-6">
+              {userPages.pages.map((page) => (
+                <div key={page.id} className="card p-6">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-4 mb-3">
+                        <h3 className="text-xl font-semibold text-gray-900">
+                          <Link to={`/pages/${page.slug}`} className="hover:text-primary-600">
+                            {page.title}
+                          </Link>
+                        </h3>
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          page.published
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-yellow-100 text-yellow-800'
+                        }`}>
+                          {page.published ? 'Published' : 'Draft'}
+                        </span>
+                      </div>
+                      
+                      <p className="text-gray-600 mb-4 line-clamp-2">
+                        {page.content.substring(0, 150)}...
+                      </p>
+                      
+                      <div className="flex items-center space-x-6 text-sm text-gray-500">
+                        <div className="flex items-center space-x-1">
+                          <Calendar className="h-4 w-4" />
+                          <span>
+                            Last updated: {format(new Date(page.updatedAt), 'MMM d, yyyy')}
+                          </span>
+                        </div>
+                        <div className="flex items-center space-x-1">
+                          <FileText className="h-4 w-4" />
+                          <span>/{page.slug}</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center space-x-2 ml-4">
+                      <Link
+                        to={`/edit-page/${page.id}`}
+                        className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Link>
+                      <button
+                        onClick={() => handleDeletePage(page.id)}
+                        className="p-2 text-gray-400 hover:text-red-600 transition-colors"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-            <h3 className="text-xl font-medium text-gray-900 mb-2">Pages Management</h3>
-            <p className="text-gray-600 mb-6">Create and manage your static pages here.</p>
-            <Link to="/create-page" className="btn btn-primary">
-              <Plus className="h-4 w-4 mr-2" />
-              Create Your First Page
-            </Link>
-          </div>
+          ) : (
+            <div className="text-center py-12">
+              <div className="text-gray-300 mb-4">
+                <FileText className="h-16 w-16 mx-auto" />
+              </div>
+              <h3 className="text-xl font-medium text-gray-900 mb-2">No pages yet</h3>
+              <p className="text-gray-600 mb-6">Create your first page!</p>
+              <Link to="/create-page" className="btn btn-primary">
+                <Plus className="h-4 w-4 mr-2" />
+                Create Your First Page
+              </Link>
+            </div>
+          )}
         </div>
       )}
 
