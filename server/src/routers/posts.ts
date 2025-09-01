@@ -113,13 +113,24 @@ export const postsRouter = router({
       excerpt: z.string().optional(),
       tags: z.array(z.string()).default([]),
       featuredImage: z.string().optional(),
+      slug: z.string().optional(),
       published: z.boolean().default(false),
     }))
     .mutation(async ({ input, ctx }) => {
-      const slug = input.title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
+      // Use custom slug if provided, otherwise generate from title
+      let slug = input.slug;
+      if (!slug) {
+        slug = input.title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+      } else {
+        // Clean the custom slug
+        slug = slug
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+      }
       
       // Ensure unique slug
       let finalSlug = slug;
@@ -163,6 +174,7 @@ export const postsRouter = router({
       excerpt: z.string().optional(),
       tags: z.array(z.string()).optional(),
       featuredImage: z.string().optional(),
+      slug: z.string().optional(),
       published: z.boolean().optional(),
     }))
     .mutation(async ({ input, ctx }) => {
@@ -175,9 +187,28 @@ export const postsRouter = router({
         throw new Error('You can only edit your own posts');
       }
       
+      let updatedSlug = post.slug;
+      if (input.slug !== undefined) {
+        // Clean the custom slug
+        updatedSlug = input.slug
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        
+        // Ensure unique slug (excluding current post)
+        let finalSlug = updatedSlug;
+        let counter = 1;
+        while (posts.find(p => p.slug === finalSlug && p.id !== input.id)) {
+          finalSlug = `${updatedSlug}-${counter}`;
+          counter++;
+        }
+        updatedSlug = finalSlug;
+      }
+      
       const updatedPost = {
         ...post,
         ...input,
+        slug: updatedSlug,
         updatedAt: new Date(),
         publishedAt: input.published && !post.published ? new Date() : post.publishedAt,
       };

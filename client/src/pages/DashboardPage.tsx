@@ -6,20 +6,20 @@ import {
   Plus, 
   Edit, 
   Trash2, 
-  Eye, 
   EyeOff, 
   Calendar, 
   User, 
   Tag,
   MessageCircle,
   CheckCircle,
-  XCircle
+  XCircle,
+  FileText
 } from 'lucide-react'
 import { format } from 'date-fns'
 
 export default function DashboardPage() {
   const { user } = useAuth()
-  const [activeTab, setActiveTab] = useState<'posts' | 'comments'>('posts')
+  const [activeTab, setActiveTab] = useState<'posts' | 'comments' | 'pages'>('posts')
 
   const { data: userPosts, refetch: refetchPosts } = trpc.posts.getUserPosts.useQuery(
     {
@@ -154,6 +154,16 @@ export default function DashboardPage() {
           >
             My Posts
           </button>
+          <button
+            onClick={() => setActiveTab('pages')}
+            className={`py-2 px-1 border-b-2 font-medium text-sm ${
+              activeTab === 'pages'
+                ? 'border-primary-500 text-primary-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            Pages
+          </button>
           {user.role === 'admin' && (
             <button
               onClick={() => setActiveTab('comments')}
@@ -263,6 +273,30 @@ export default function DashboardPage() {
               </Link>
             </div>
           )}
+        </div>
+      )}
+
+      {activeTab === 'pages' && (
+        <div>
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-2xl font-bold text-gray-900">Pages</h2>
+            <Link to="/create-page" className="btn btn-primary">
+              <Plus className="h-4 w-4 mr-2" />
+              Create New Page
+            </Link>
+          </div>
+
+          <div className="text-center py-12">
+            <div className="text-gray-300 mb-4">
+              <FileText className="h-16 w-16 mx-auto" />
+            </div>
+            <h3 className="text-xl font-medium text-gray-900 mb-2">Pages Management</h3>
+            <p className="text-gray-600 mb-6">Create and manage your static pages here.</p>
+            <Link to="/create-page" className="btn btn-primary">
+              <Plus className="h-4 w-4 mr-2" />
+              Create Your First Page
+            </Link>
+          </div>
         </div>
       )}
 

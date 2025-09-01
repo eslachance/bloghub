@@ -43,8 +43,19 @@ export interface Session {
   createdAt: Date;
 }
 
+export interface Page {
+  id: string;
+  title: string;
+  slug: string;
+  content: string;
+  published: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 // Initialize database tables
 export const users = new Enmap<User>({ name: 'users' });
 export const posts = new Enmap<Post>({ name: 'posts' });
 export const comments = new Enmap<Comment>({ name: 'comments' });
 export const sessions = new Enmap<Session>({ name: 'sessions' });
+export const pages = new Enmap<Page>({ name: 'pages' });

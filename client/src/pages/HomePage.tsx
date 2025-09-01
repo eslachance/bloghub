@@ -153,7 +153,7 @@ export default function HomePage() {
         )}
 
         {/* Pagination */}
-        {postsData && postsData.totalPages > 1 && (
+        {postsData && postsData.total > 10 && (
           <div className="flex justify-center mt-8">
             <div className="flex items-center space-x-2">
               <button
@@ -164,11 +164,11 @@ export default function HomePage() {
                 Previous
               </button>
               <span className="px-4 py-2 text-gray-700">
-                Page {page} of {postsData.totalPages}
+                Page {page} of {Math.ceil(postsData.total / 10)}
               </span>
               <button
-                onClick={() => setPage(Math.min(postsData.totalPages, page + 1))}
-                disabled={page === postsData.totalPages}
+                onClick={() => setPage(Math.min(Math.ceil(postsData.total / 10), page + 1))}
+                disabled={page === Math.ceil(postsData.total / 10)}
                 className="btn btn-outline disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next

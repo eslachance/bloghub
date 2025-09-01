@@ -300,7 +300,7 @@ export default function Layout({ children }: LayoutProps) {
           </div>
           <div className="mt-8 pt-8 border-t border-gray-200">
             <p className="text-center text-gray-500">
-              © 2024 BlogHub. All rights reserved.
+              © 2025 BlogHub. All rights reserved.
             </p>
           </div>
         </div>

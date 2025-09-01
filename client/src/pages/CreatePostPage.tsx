@@ -6,6 +6,7 @@ import ReactMarkdown from 'react-markdown'
 
 export default function CreatePostPage() {
   const [title, setTitle] = useState('')
+  const [slug, setSlug] = useState('')
   const [content, setContent] = useState('')
   const [excerpt, setExcerpt] = useState('')
   const [tags, setTags] = useState<string[]>([])
@@ -15,9 +16,27 @@ export default function CreatePostPage() {
   const [showPreview, setShowPreview] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
+  const [isCustomSlug, setIsCustomSlug] = useState(false)
 
   const navigate = useNavigate()
   const createPostMutation = trpc.posts.create.useMutation()
+
+  // Auto-generate slug from title when title changes
+  const handleTitleChange = (newTitle: string) => {
+    setTitle(newTitle)
+    if (!isCustomSlug) {
+      const generatedSlug = newTitle
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+      setSlug(generatedSlug)
+    }
+  }
+
+  const handleSlugChange = (newSlug: string) => {
+    setSlug(newSlug)
+    setIsCustomSlug(true)
+  }
 
   const handleAddTag = () => {
     if (newTag.trim() && !tags.includes(newTag.trim())) {
@@ -38,6 +57,7 @@ export default function CreatePostPage() {
     try {
       const post = await createPostMutation.mutateAsync({
         title,
+        slug: slug.trim() || undefined, // Only send if custom slug is provided
         content,
         excerpt,
         tags,
@@ -77,10 +97,36 @@ export default function CreatePostPage() {
             type="text"
             required
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => handleTitleChange(e.target.value)}
             className="input text-lg"
             placeholder="Enter your post title"
           />
+        </div>
+
+        {/* Slug */}
+        <div>
+          <label htmlFor="slug" className="block text-sm font-medium text-gray-700 mb-2">
+            Slug *
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="slug"
+              type="text"
+              required
+              value={slug}
+              onChange={(e) => handleSlugChange(e.target.value)}
+              className="input flex-1"
+              placeholder="Enter a custom slug (optional)"
+            />
+            {!isCustomSlug && (
+              <span className="inline-flex items-center px-2 py-1 bg-primary-100 text-primary-700 rounded-md text-xs">
+                Auto-generated
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-gray-500 mt-1">
+            The slug is used to generate the URL for your post. It should be unique and descriptive.
+          </p>
         </div>
 
         {/* Featured Image */}

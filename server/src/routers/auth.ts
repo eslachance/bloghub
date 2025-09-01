@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { router, publicProcedure, protectedProcedure } from '../trpc.js';
 import { users } from '../db.js';
-import { hashPassword, verifyPassword, createSession, deleteSession } from '../auth.js';
+import { hashPassword, verifyPassword, createSession } from '../auth.js';
 import { randomUUID } from 'crypto';
 
 export const authRouter = router({
@@ -11,7 +11,7 @@ export const authRouter = router({
       email: z.string().email(),
       password: z.string().min(8),
     }))
-    .mutation(async ({ input, ctx }) => {
+    .mutation(async ({ input }) => {
       // Check if user already exists
       const existingUser = users.find(u => 
         u.username === input.username || u.email === input.email
@@ -84,7 +84,7 @@ export const authRouter = router({
     }),
     
   logout: protectedProcedure
-    .mutation(async ({ ctx }) => {
+    .mutation(async () => {
       // Note: We'll need to get the session ID from the request context
       // This will be handled in the Hono middleware
       return { success: true };

@@ -9,6 +9,7 @@ export default function EditPostPage() {
   const navigate = useNavigate()
   
   const [title, setTitle] = useState('')
+  const [slug, setSlug] = useState('')
   const [content, setContent] = useState('')
   const [excerpt, setExcerpt] = useState('')
   const [tags, setTags] = useState<string[]>([])
@@ -18,6 +19,7 @@ export default function EditPostPage() {
   const [showPreview, setShowPreview] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
+  const [isCustomSlug, setIsCustomSlug] = useState(false)
 
   const { data: post, isLoading: isLoadingPost } = trpc.posts.getById.useQuery(
     { id: id! },
@@ -30,13 +32,32 @@ export default function EditPostPage() {
   useEffect(() => {
     if (post) {
       setTitle(post.title)
+      setSlug(post.slug)
       setContent(post.content)
       setExcerpt(post.excerpt)
       setTags(post.tags)
       setFeaturedImage(post.featuredImage || '')
       setPublished(post.published)
+      setIsCustomSlug(true) // Assume existing slug is custom
     }
   }, [post])
+
+  // Auto-generate slug from title when title changes
+  const handleTitleChange = (newTitle: string) => {
+    setTitle(newTitle)
+    if (!isCustomSlug) {
+      const generatedSlug = newTitle
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+      setSlug(generatedSlug)
+    }
+  }
+
+  const handleSlugChange = (newSlug: string) => {
+    setSlug(newSlug)
+    setIsCustomSlug(true)
+  }
 
   const handleAddTag = () => {
     if (newTag.trim() && !tags.includes(newTag.trim())) {
@@ -60,6 +81,7 @@ export default function EditPostPage() {
       await updatePostMutation.mutateAsync({
         id,
         title,
+        slug: slug.trim() || undefined, // Only send if custom slug is provided
         content,
         excerpt,
         tags,
@@ -127,10 +149,37 @@ export default function EditPostPage() {
             type="text"
             required
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => handleTitleChange(e.target.value)}
             className="input text-lg"
             placeholder="Enter your post title"
           />
+        </div>
+
+        {/* Slug */}
+        <div>
+          <label htmlFor="slug" className="block text-sm font-medium text-gray-700 mb-2">
+            Slug
+          </label>
+          <div className="flex items-center space-x-2">
+            <input
+              id="slug"
+              type="text"
+              value={slug}
+              onChange={(e) => handleSlugChange(e.target.value)}
+              className="input flex-1"
+              placeholder="Enter a custom slug (optional)"
+            />
+            <button
+              type="button"
+              onClick={() => setIsCustomSlug(false)}
+              className="btn btn-outline btn-sm"
+            >
+              Auto-generate
+            </button>
+          </div>
+          <p className="text-xs text-gray-500 mt-1">
+            Leave empty to auto-generate from title
+          </p>
         </div>
 
         {/* Featured Image */}
