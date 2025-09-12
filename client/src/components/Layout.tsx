@@ -35,7 +35,11 @@ export default function Layout({ children }: LayoutProps) {
   ]
 
   const userNavigation = user ? [
-    { name: 'Dashboard', href: '/dashboard', icon: Settings },
+    ...(user.role === 'admin' ? [
+      { name: 'Dashboard', href: '/dashboard', icon: Settings }
+    ] : [
+      { name: 'My Dashboard', href: '/dashboard', icon: Settings }
+    ]),
     { name: 'Create Post', href: '/create-post', icon: Plus },
   ] : []
 
@@ -263,7 +267,7 @@ export default function Layout({ children }: LayoutProps) {
                         to="/dashboard"
                         className="text-gray-600 hover:text-gray-900 transition-colors"
                       >
-                        Dashboard
+                        {user.role === 'admin' ? 'Dashboard' : 'My Dashboard'}
                       </Link>
                     </li>
                     <li>

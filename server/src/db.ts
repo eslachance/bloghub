@@ -53,9 +53,22 @@ export interface Page {
   updatedAt: Date;
 }
 
+export interface NavigationItem {
+  id: string;
+  name: string;
+  type: 'builtin' | 'page' | 'post' | 'custom';
+  target: string; // URL or identifier
+  parentId?: string; // For hierarchical structure
+  order: number;
+  published: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 // Initialize database tables
 export const users = new Enmap<User>({ name: 'users' });
 export const posts = new Enmap<Post>({ name: 'posts' });
 export const comments = new Enmap<Comment>({ name: 'comments' });
 export const sessions = new Enmap<Session>({ name: 'sessions' });
 export const pages = new Enmap<Page>({ name: 'pages' });
+export const navigation = new Enmap<NavigationItem>({ name: 'navigation' });

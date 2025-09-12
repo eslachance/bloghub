@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { trpc } from '../trpc'
+import NavigationEditor from '../components/NavigationEditor'
+import UserDashboard from '../components/UserDashboard'
 import { 
   Plus, 
   Edit, 
@@ -12,13 +14,14 @@ import {
   MessageCircle,
   CheckCircle,
   XCircle,
-  FileText
+  FileText,
+  Settings
 } from 'lucide-react'
 import { format } from 'date-fns'
 
 export default function DashboardPage() {
   const { user } = useAuth()
-  const [activeTab, setActiveTab] = useState<'posts' | 'pages' | 'comments'>('posts')
+  const [activeTab, setActiveTab] = useState<'posts' | 'pages' | 'comments' | 'navigation'>('posts')
 
   const { data: userPosts, refetch: refetchPosts } = trpc.posts.getUserPosts.useQuery(
     {
@@ -110,15 +113,21 @@ export default function DashboardPage() {
     )
   }
 
+  // Show UserDashboard for non-admin users
+  if (user.role !== 'admin') {
+    return <UserDashboard />
+  }
+
+  // Admin Dashboard
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-        <p className="text-gray-600 mt-2">Welcome back, {user.username}!</p>
+        <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
+        <p className="text-gray-600 mt-2">Welcome back, {user.username}! You have full administrative access.</p>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         <div className="card p-6">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-primary-100 rounded-lg">
@@ -154,6 +163,18 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+
+        <div className="card p-6">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-purple-100 rounded-lg">
+              <Settings className="h-6 w-6 text-purple-600" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-gray-600">Comments</p>
+              <p className="text-xl font-semibold text-gray-900">{pendingComments?.length || 0}</p>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Navigation */}
@@ -167,7 +188,7 @@ export default function DashboardPage() {
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             }`}
           >
-            My Posts
+            Posts
           </button>
           <button
             onClick={() => setActiveTab('pages')}
@@ -179,23 +200,31 @@ export default function DashboardPage() {
           >
             Pages
           </button>
-          {user.role === 'admin' && (
-            <button
-              onClick={() => setActiveTab('comments')}
-              className={`py-2 px-1 border-b-2 font-medium text-sm ${
-                activeTab === 'comments'
-                  ? 'border-primary-500 text-primary-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              Pending Comments
-              {pendingComments && pendingComments.length > 0 && (
-                <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                  {pendingComments.length}
-                </span>
-              )}
-            </button>
-          )}
+          <button
+            onClick={() => setActiveTab('comments')}
+            className={`py-2 px-1 border-b-2 font-medium text-sm ${
+              activeTab === 'comments'
+                ? 'border-primary-500 text-primary-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            Pending Comments
+            {pendingComments && pendingComments.length > 0 && (
+              <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                {pendingComments.length}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab('navigation')}
+            className={`py-2 px-1 border-b-2 font-medium text-sm ${
+              activeTab === 'navigation'
+                ? 'border-primary-500 text-primary-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            Navigation
+          </button>
         </nav>
       </div>
 
@@ -203,7 +232,7 @@ export default function DashboardPage() {
       {activeTab === 'posts' && (
         <div>
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">My Posts</h2>
+            <h2 className="text-2xl font-bold text-gray-900">All Posts</h2>
             <Link to="/create-post" className="btn btn-primary">
               <Plus className="h-4 w-4 mr-2" />
               Create New Post
@@ -294,7 +323,7 @@ export default function DashboardPage() {
       {activeTab === 'pages' && (
         <div>
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">Pages</h2>
+            <h2 className="text-2xl font-bold text-gray-900">All Pages</h2>
             <Link to="/create-page" className="btn btn-primary">
               <Plus className="h-4 w-4 mr-2" />
               Create New Page
@@ -374,7 +403,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {activeTab === 'comments' && user.role === 'admin' && (
+      {activeTab === 'comments' && (
         <div>
           <h2 className="text-2xl font-bold text-gray-900 mb-6">Pending Comments</h2>
           
@@ -427,6 +456,10 @@ export default function DashboardPage() {
             </div>
           )}
         </div>
+      )}
+
+      {activeTab === 'navigation' && (
+        <NavigationEditor />
       )}
     </div>
   )
